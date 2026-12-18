@@ -17,7 +17,7 @@ jobs:
       # requires additional GitHub licensing, so audit the lockfiles here.
       - name: Review public repository dependency changes
         if: ${{ !github.event.repository.private }}
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
       - uses: actions/setup-dotnet@v4
