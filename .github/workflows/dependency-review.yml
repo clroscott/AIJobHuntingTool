@@ -12,7 +12,7 @@ jobs:
     name: Reject vulnerable dependencies
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # BudgetApp uses GitHub's dependency review. Private-repository access
       # requires additional GitHub licensing, so audit the lockfiles here.
       - name: Review public repository dependency changes
