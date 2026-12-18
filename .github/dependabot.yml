@@ -4,6 +4,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5
     groups:
       entity-framework:
         patterns: ['Microsoft.EntityFrameworkCore.*', 'Microsoft.AspNetCore.Identity.EntityFrameworkCore', 'dotnet-ef']
@@ -11,7 +12,9 @@ updates:
     directory: /src/JobHunt.Web
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5

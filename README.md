@@ -6,6 +6,7 @@ Find worthwhile job opportunities, understand why they fit, and prepare accurate
 
 - [Project plan and acceptance criteria](docs/project-plan.md)
 - [Milestone issues](docs/backlog.md)
+- [Repository settings and BudgetApp comparison](docs/repository-configuration.md)
 - [Development setup](docs/development.md)
 - [Security readiness and real-data gates](docs/security-readiness.md)
 - [Foundation validation and limitations](docs/foundation-validation.md)

@@ -1,0 +1,43 @@
+name: Dependency Review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: Reject vulnerable dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # BudgetApp uses GitHub's dependency review. Private-repository access
+      # requires additional GitHub licensing, so audit the lockfiles here.
+      - name: Review public repository dependency changes
+        if: ${{ !github.event.repository.private }}
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+      - uses: actions/setup-dotnet@v4
+        if: github.event.repository.private
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        if: github.event.repository.private
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/JobHunt.Web/package-lock.json
+      - name: Audit all locked NuGet dependencies
+        if: github.event.repository.private
+        run: dotnet restore JobHunt.slnx --locked-mode -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=high
+      - name: Install locked npm dependencies without lifecycle scripts
+        if: github.event.repository.private
+        run: npm ci --ignore-scripts
+        working-directory: src/JobHunt.Web
+      - name: Audit npm dependencies
+        if: github.event.repository.private
+        run: npm audit --audit-level=high
+        working-directory: src/JobHunt.Web
