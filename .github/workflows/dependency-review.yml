@@ -20,7 +20,7 @@ jobs:
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         if: github.event.repository.private
         with:
           dotnet-version: '10.0.x'
