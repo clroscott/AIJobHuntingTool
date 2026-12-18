@@ -1,0 +1,52 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/JobHunt.Web/package-lock.json
+      - run: dotnet restore JobHunt.slnx --locked-mode
+      - run: dotnet build JobHunt.slnx -c Release --no-restore
+      - run: dotnet test JobHunt.slnx -c Release --no-build
+      - run: dotnet tool restore
+      - name: Verify migration discovery without a database
+        env:
+          ASPNETCORE_ENVIRONMENT: Testing
+          ConnectionStrings__JobHunt: 'Server=127.0.0.1,1;Database=JobHunt_Testing_Ci;Integrated Security=True;Encrypt=True;TrustServerCertificate=False;Connect Timeout=1'
+          DatabaseSafety__ExpectedDatabase: JobHunt_Testing_Ci
+        run: dotnet ef migrations list --no-connect --no-build --configuration Release --project src/JobHunt.Infrastructure --startup-project src/JobHunt.Api
+      - run: npm ci
+        working-directory: src/JobHunt.Web
+      - run: npm run lint
+        working-directory: src/JobHunt.Web
+      - run: npm run build
+        working-directory: src/JobHunt.Web
+      - run: npm audit --audit-level=high
+        working-directory: src/JobHunt.Web
+  node22-compatibility:
+    name: Client compatibility (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/JobHunt.Web/package-lock.json
+      - run: npm ci
+        working-directory: src/JobHunt.Web
+      - run: npm run build
+        working-directory: src/JobHunt.Web

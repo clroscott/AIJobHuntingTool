@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "synthetic": {
+      "commandName": "Project",
+      "environmentVariables": { "DOTNET_ENVIRONMENT": "Development" }
+    }
+  }
+}

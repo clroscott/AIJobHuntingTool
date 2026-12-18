@@ -424,3 +424,21 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Private JobHunt data and local tooling
+.artifacts/
+.env
+.env.*
+!.env.example
+**/uploads/
+**/private-data/
+**/keys/
+**/logs/
+*.bak
+*.pfx
+*.pem
+*.key
+*.mdf
+*.ldf
+node_modules/
+dist/
