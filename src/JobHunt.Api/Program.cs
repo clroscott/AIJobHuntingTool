@@ -2,6 +2,9 @@ using JobHunt.Api.Security;
 using JobHunt.Application;
 using JobHunt.Infrastructure;
 using JobHunt.Infrastructure.Data;
+using JobHunt.Infrastructure.Identity;
+using JobHunt.Api.Authentication;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -17,7 +20,7 @@ builder.Services.AddDataProtection()
     .SetApplicationName("JobHunt.Synthetic.v1")
     .UseEphemeralDataProtectionProvider();
 
-// No account bootstrap, registration, or sign-in endpoint is exposed in this slice.
+// Account creation is local CLI only; public registration remains unavailable.
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -50,26 +53,54 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
 builder.Services.AddControllers(options => options.Filters.Add<ValidateAntiforgeryHeaderFilter>());
+builder.Services.AddScoped<RequireIdentityDatabaseFilter>();
+builder.Services.AddSingleton<UnknownUserPasswordVerifier>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = (context, _) =>
+    {
+        context.HttpContext.Response.Headers.RetryAfter = "60";
+        return ValueTask.CompletedTask;
+    };
+    options.AddPolicy("authentication", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+        }));
+});
 
 var connection = builder.Configuration.GetConnectionString("JobHunt");
 var databaseConfigured = !string.IsNullOrWhiteSpace(connection);
+builder.Services.AddSingleton(new AuthenticationAvailability(databaseConfigured));
 if (databaseConfigured)
 {
     DatabaseEnvironmentGuard.Validate(builder.Environment.EnvironmentName,
         connection!, builder.Configuration["DatabaseSafety:ExpectedDatabase"]);
-    builder.Services.AddDbContext<JobHuntDbContext>(options => options.UseSqlServer(connection));
-    builder.Services.AddIdentityCore<ApplicationUser>(options =>
-    {
-        options.Password.RequiredLength = 15;
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.User.RequireUniqueEmail = true;
-    }).AddEntityFrameworkStores<JobHuntDbContext>().AddSignInManager();
+    builder.Services.AddJobHuntIdentity(options => options.UseSqlServer(connection));
 }
 
 var app = builder.Build();
+if (builder.Configuration.GetValue<bool>("bootstrap-owner"))
+{
+    await OwnerSetupCommand.RunAsync(app, databaseConfigured);
+    return;
+}
 app.UseExceptionHandler();
 app.UseMiddleware<SecurityHeadersMiddleware>();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/auth") && !context.Request.IsHttps)
+    {
+        await Results.Problem(statusCode: 400, title: "Authentication requires HTTPS").ExecuteAsync(context);
+        return;
+    }
+    await next(context);
+});
+app.UseRouting();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapGet("/health/live", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapGet("/api/system", () => new FoundationStatus(

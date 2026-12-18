@@ -8,6 +8,7 @@ Find worthwhile job opportunities, understand why they fit, and prepare accurate
 - [Milestone issues](docs/backlog.md)
 - [Repository settings and BudgetApp comparison](docs/repository-configuration.md)
 - [Development setup](docs/development.md)
+- [Synthetic account setup and authentication](docs/authentication.md)
 - [Security readiness and real-data gates](docs/security-readiness.md)
 - [Foundation validation and limitations](docs/foundation-validation.md)
 - [Foundation decisions and BudgetApp reuse](docs/decisions/0001-foundation.md)
