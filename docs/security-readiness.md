@@ -1,8 +1,10 @@
 # Security readiness
 
-Current state: **synthetic development only**. Startup rejects Production/Staging and `Foundation:PersonalDataEnabled=true`. There are no account provisioning, sign-in, resume upload, private document or provider endpoints. SQL Identity wiring is not a finished account system. Do not store real resumes or personal application history yet.
+Current state: **synthetic development only**. Startup rejects Production/Staging and `Foundation:PersonalDataEnabled=true`. Local CLI first-account setup and HTTPS cookie login/logout are implemented; see [authentication](authentication.md). MFA/recovery and the remaining storage/recovery gates are unfinished. There are no resume upload, private document or provider endpoints. Do not store real resumes or personal application history yet.
 
 Implemented: authenticated-by-default endpoint policy with explicit public health/status exceptions, API 401/403 without login redirects, Secure/HttpOnly/Strict cookies, controller CSRF validation, API security/no-store headers, isolated SQL target validation, no automatic migrations, separate project identifiers, no external source/model calls.
+
+First authentication slice: one-time local bootstrap, generic login failures, per-IP rate limiting, account lockout, user-scoped current-account response, security-stamp validation and logout/replay rejection. This is partial progress on the account checklist item below; MFA, recovery and full deployment validation remain open.
 
 Before real use (G1 from the requirements):
 

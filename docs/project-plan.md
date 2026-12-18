@@ -23,6 +23,8 @@ Reference: [original v0.6 requirements](requirements-v0.6.md), [conversation dec
 
 Milestones are acceptance boundaries, not calendar promises. Source/AI feasibility can proceed with synthetic data alongside the security work. Use small end-to-end increments, not a broad placeholder interface.
 
+SEC-001's first implementation slice is [local bootstrap and authentication, #27](https://github.com/clroscott/AIJobHuntingTool/issues/27). It covers the server-side account/session boundary with synthetic data. The milestone remains open for MFA/recovery, browser forms, persistent protected keys, host/SQL validation, encrypted storage and backup recovery.
+
 ## First usable release acceptance
 
 1. Import a resume or build a profile through questions; review and confirm facts.

@@ -27,7 +27,9 @@ Optional worker host:
 dotnet run --project src/JobHunt.Worker
 ```
 
-The worker waits for shutdown and makes no outbound calls. Durable schedules are a later milestone. `GET /health/live` is process liveness, not SQL readiness. `GET /api/system` reports configured capabilities, not verified database connectivity. `GET /api/session` returns 401 until authentication exists. OpenAPI JSON is available in Development at `/openapi/v1.json`.
+The worker waits for shutdown and makes no outbound calls. Durable schedules are a later milestone. `GET /health/live` is process liveness, not SQL readiness. `GET /api/system` reports configured capabilities, not verified database connectivity. `GET /api/session` returns 401 without a valid session. OpenAPI JSON is available in Development at `/openapi/v1.json`.
+
+For synthetic first-account setup and the HTTPS authentication API, see [authentication](authentication.md). The default HTTP profile remains a status/diagnostics path; credentials require the separate `synthetic-https` profile. With a valid signed-in session, `/api/session` returns the authentication marker.
 
 ## Optional SQL configuration
 
