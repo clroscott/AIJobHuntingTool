@@ -25,8 +25,8 @@ jobs:
       - name: Verify migration discovery without a database
         env:
           ASPNETCORE_ENVIRONMENT: Testing
-          ConnectionStrings__JobHunt: 'Server=127.0.0.1,1;Database=JobHunt_Ci;Integrated Security=True;Encrypt=True;TrustServerCertificate=False;Connect Timeout=1'
-          DatabaseSafety__ExpectedDatabase: JobHunt_Ci
+          ConnectionStrings__JobHunt: 'Server=127.0.0.1,1;Database=JobHunt_Testing_Ci;Integrated Security=True;Encrypt=True;TrustServerCertificate=False;Connect Timeout=1'
+          DatabaseSafety__ExpectedDatabase: JobHunt_Testing_Ci
         run: dotnet ef migrations list --no-connect --no-build --configuration Release --project src/JobHunt.Infrastructure --startup-project src/JobHunt.Api
       - run: npm ci
         working-directory: src/JobHunt.Web

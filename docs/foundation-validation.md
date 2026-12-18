@@ -6,7 +6,7 @@ Validated locally on 2026-12-17 with .NET SDK 10.0.401 and Node 24.18.0.
 | --- | --- |
 | Locked .NET restore | Passed; no reported NuGet advisory warnings after package updates. |
 | Release solution build | Passed, zero warnings/errors. |
-| Backend/security tests | 10 passed. Includes real-data/deployment gates, SQL target/transport guard, public health without SQL, private-route 401, missing CSRF rejection and paired-token acceptance over HTTPS. |
+| Backend/security tests | 25 passed. Includes real-data/deployment gates, SQL target/transport guard, public health without SQL, private-route 401, missing CSRF rejection and paired-token acceptance over HTTPS. Regression coverage verifies cross-environment databases are rejected even when both settings agree, the framework Identity validator is registered with SQL configuration, and cookie validation can reject a replayed session using a test validator. |
 | EF migration discovery without database connection | `InitialIdentity` discovered using `--no-connect --configuration Release`. |
 | Frontend lint and TypeScript/Vite build | Passed. |
 | npm dependency audit | Zero known vulnerabilities reported after Vite update. |

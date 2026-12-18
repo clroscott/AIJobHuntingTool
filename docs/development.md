@@ -33,6 +33,8 @@ The worker waits for shutdown and makes no outbound calls. Durable schedules are
 
 Use a dedicated synthetic database, e.g. `JobHunt_Development`; never reuse BudgetApp's DB or secrets. Provision SQL/certificates separately. Windows integrated authentication example (no password):
 
+Database names are tied to the host environment: Development accepts `JobHunt_Development` or `JobHunt_Development_<name>`; Testing accepts `JobHunt_Testing` or `JobHunt_Testing_<name>`. Both the connection string and expected database setting must match. A production database is rejected even when those two settings agree. Other host environments remain blocked.
+
 ```powershell
 dotnet user-secrets set "ConnectionStrings:JobHunt" "Server=localhost;Database=JobHunt_Development;Integrated Security=True;Encrypt=True;TrustServerCertificate=False" --project src/JobHunt.Api
 dotnet user-secrets set "DatabaseSafety:ExpectedDatabase" "JobHunt_Development" --project src/JobHunt.Api
@@ -60,4 +62,4 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Tests run against an in-process test server without SQL or credentials. They check startup gates, SQL target/transport rejection, public health, unauthenticated private-route rejection and controller CSRF enforcement. CI additionally verifies migration discovery without a database. SQL migration execution and real-data encryption/recovery are not covered by these foundation checks.
+Tests run against an in-process test server without SQL or credentials. They check startup gates, cross-environment SQL target/transport rejection, public health, unauthenticated private-route rejection and controller CSRF enforcement. A test validator also confirms Identity's cookie-validation callback runs and can reject a replayed cookie after server-side revocation; real account/security-stamp persistence remains part of the authentication milestone. CI additionally verifies migration discovery without a database. SQL migration execution and real-data encryption/recovery are not covered by these foundation checks.

@@ -12,7 +12,7 @@ Daily value is relevant job discovery and preparing each worthwhile application:
 
 Use .NET 10, ASP.NET Core, EF Core/SQL Server, React/TypeScript/Vite. API, application contracts, infrastructure and worker share one modular repository. Add domain modules as the first profile/job slices arrive rather than inventing a full schema. Pin packages and commit dependency locks. API and worker run only in Development/Testing with synthetic data; production and real-data switches fail closed until the security milestone. No login/import/provider/source feature is implied by framework wiring.
 
-The API can run without SQL. Supplying a connection string requires an explicit matching `JobHunt_` database and encrypted validated SQL transport. No migration runs automatically. API/worker identities, cookies, keys, database names, ports and secret identifiers are separate from BudgetApp.
+The API can run without SQL. Supplying a connection string requires an explicit matching environment-specific database (`JobHunt_Development[_name]` or `JobHunt_Testing[_name]`) and encrypted validated SQL transport. Matching configuration values cannot authorize cross-environment access. No migration runs automatically. API/worker identities, cookies, keys, database names, ports and secret identifiers are separate from BudgetApp.
 
 ## Reuse inventory
 

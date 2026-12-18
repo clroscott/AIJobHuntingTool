@@ -2,7 +2,6 @@ using JobHunt.Api.Security;
 using JobHunt.Application;
 using JobHunt.Infrastructure;
 using JobHunt.Infrastructure.Data;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -28,10 +27,16 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = false;
-    options.Events = new CookieAuthenticationEvents
+    // Keep Identity's principal validation when customizing API redirect behavior.
+    options.Events.OnRedirectToLogin = context =>
     {
-        OnRedirectToLogin = context => { context.Response.StatusCode = 401; return Task.CompletedTask; },
-        OnRedirectToAccessDenied = context => { context.Response.StatusCode = 403; return Task.CompletedTask; }
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
     };
 });
 builder.Services.AddAuthorization(options =>
@@ -50,14 +55,15 @@ var connection = builder.Configuration.GetConnectionString("JobHunt");
 var databaseConfigured = !string.IsNullOrWhiteSpace(connection);
 if (databaseConfigured)
 {
-    DatabaseEnvironmentGuard.Validate(connection!, builder.Configuration["DatabaseSafety:ExpectedDatabase"]);
+    DatabaseEnvironmentGuard.Validate(builder.Environment.EnvironmentName,
+        connection!, builder.Configuration["DatabaseSafety:ExpectedDatabase"]);
     builder.Services.AddDbContext<JobHuntDbContext>(options => options.UseSqlServer(connection));
     builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
         options.Password.RequiredLength = 15;
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.User.RequireUniqueEmail = true;
-    }).AddEntityFrameworkStores<JobHuntDbContext>();
+    }).AddEntityFrameworkStores<JobHuntDbContext>().AddSignInManager();
 }
 
 var app = builder.Build();

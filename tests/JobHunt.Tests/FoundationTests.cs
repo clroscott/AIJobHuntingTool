@@ -24,11 +24,12 @@ public sealed class FoundationTests
     [InlineData("JobHunt_Development", "JobHunt_Development", true)]
     public void WrongDatabaseOrUntrustedTransportIsBlocked(string database, string expected, bool trust) =>
         Assert.Throws<InvalidOperationException>(() => DatabaseEnvironmentGuard.Validate(
-            $"Server=localhost;Database={database};Encrypt=True;TrustServerCertificate={trust}", expected));
+            "Development", $"Server=localhost;Database={database};Encrypt=True;TrustServerCertificate={trust}", expected));
 
     [Fact]
     public void ExplicitIsolatedDatabaseWithValidatedTransportIsAccepted() =>
         DatabaseEnvironmentGuard.Validate(
+            "Development",
             "Server=localhost;Database=JobHunt_Development;Encrypt=True;TrustServerCertificate=False",
             "JobHunt_Development");
 
