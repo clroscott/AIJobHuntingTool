@@ -24,7 +24,7 @@ jobs:
         if: github.event.repository.private
         with:
           dotnet-version: '10.0.x'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: github.event.repository.private
         with:
           node-version: '24'
